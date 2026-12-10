@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "description": "Exercise KyroOS shell arguments, conditionals and loops on Carbon 1842 or later.",
+      "download_url": "https://raw.githubusercontent.com/kyrosystems/KyroOS/a4c217e21e8cc473f170e5befb3f0c814c9f3b46/etc/shellcheck.sh",
+      "maintainer": "kyrosystems",
+      "name": "kyro-script-demo",
+      "sha256": "d14e1b4f9dd5d314e75debbef0f1102290be209d0e5ee35dc9d09f57dabf429f",
+      "type": "bin",
+      "version": "1.0.0"
+    }
+  ]
+}
