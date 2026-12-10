@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a deterministic, manifest-only stable registry using the standard library."""
 import argparse
+from graphlib import TopologicalSorter
 import hashlib
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ from urllib.request import build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = {'name','version','description','maintainer','download_url','sha256','type'}
+NAME = re.compile(r'[a-z0-9][a-z0-9-]{0,47}')
 RELEASE = re.compile(r'https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.+-]+/[\w.+-]+',re.ASCII)
 RAW = re.compile(r'https://raw\.githubusercontent\.com/[\w.-]+/[\w.-]+/[a-f0-9]{40}/[\w./+-]+',re.ASCII)
 
@@ -29,13 +31,20 @@ def validate(path, base):
     if not isinstance(entry,dict):
         raise ValueError('manifest must be an object')
     entry.setdefault('type','bin')
-    if set(entry) != FIELDS or any(not isinstance(v,str) or not v.strip() for v in entry.values()):
+    if set(entry)-{'depends'} != FIELDS or any(
+            not isinstance(entry[key],str) or not entry[key].strip() for key in FIELDS):
         raise ValueError(f'invalid fields in {path}')
     name, version = entry['name'],entry['version']
     if path.relative_to(base).parts != (name,version,'manifest.json'):
         raise ValueError(f'path mismatch {path}')
-    if not re.fullmatch('[a-z0-9][a-z0-9-]{0,47}',name) or entry['type'] not in ('bin','module'):
+    if not NAME.fullmatch(name) or entry['type'] not in ('bin','module'):
         raise ValueError('invalid name or type')
+    if 'depends' in entry:
+        deps = entry['depends']
+        if (not isinstance(deps,list) or not deps or
+                any(not isinstance(d,str) or not NAME.fullmatch(d) for d in deps) or
+                len(set(deps)) != len(deps) or name in deps or len(','.join(deps)) > 191):
+            raise ValueError(f'invalid dependencies for {name}')
     if len(version)>31 or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}',version):
         raise ValueError('stable versions must be MAJOR.MINOR.PATCH')
     if not re.fullmatch('[a-f0-9]{64}',entry['sha256']):
@@ -51,6 +60,8 @@ def validate(path, base):
 
 def encode(e):
     data = ('id={name}\nversion={version}\ntype={type}\nsource={download_url}\nsha256={sha256}\n'.format(**e)).encode('ascii')
+    if 'depends' in e:
+        data += ('depends='+','.join(e['depends'])+'\n').encode('ascii')
     if len(data)>512:
         raise ValueError('guest manifest exceeds 512 bytes')
     return data
@@ -95,6 +106,13 @@ def build(base, network=False):
     latest = {e['name']:e for e in all_versions}
     if not 1 <= len(latest) <= 128:
         raise ValueError('KPM1 requires 1 to 128 distinct packages')
+    for entry in all_versions:
+        for dep in entry.get('depends',[]):
+            if dep not in latest:
+                raise ValueError(f"{entry['name']} requires missing package {dep}")
+    # Only the selected versions form the guest's installable dependency graph.
+    graph = {name:e.get('depends',[]) for name,e in latest.items()}
+    TopologicalSorter(graph).prepare()  # raises CycleError (ValueError)
     records = [encode(e) for e in latest.values()]
     binary = b'KPM1\n' + b''.join(len(data).to_bytes(2,'little')+data for data in records)
     digest = hashlib.sha256(binary).hexdigest()
