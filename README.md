@@ -13,7 +13,9 @@ The stable registry for [KyroOS](https://github.com/kyrosystems/KyroOS/tree/dev)
 
 ## Install
 
-Obtain the catalog SHA-256 through a trusted channel. Replace SHA256 below with its 64 lowercase hex characters. The live client accepts a maximum of 128 entries per catalog. Its TLS client is experimental. Prefer an offline snapshot or a local mirror until authenticated TLS is available.
+The standard KyroOS image includes a pinned stable snapshot. Use `kpm search` offline, then run `kpm install kyro-script-demo` after DHCP. Run `kpm update` to refresh with the built-in pin. If the published index has changed, obtain its SHA-256 through an independent trusted channel and replace SHA256 below with the 64 lowercase hex characters.
+
+Starting with build 1854 the guest [verifies TLS 1.3 server identity](https://github.com/kyrosystems/KyroOS/blob/dev/docs_en/tls_https_status.md) using ISRG Root X1 and X2. Check the VM clock and the full certificate chain for every download host and redirect. The guest rejects HTTPS downgrades. Test the final package URL inside KyroOS, since CI may trust additional roots.
 
 ```sh
 kpm update https://raw.githubusercontent.com/kyrosystems/kpm-stable/index/catalog.kpmidx SHA256
@@ -25,7 +27,7 @@ kyro-script-demo demo
 kpm remove kyro-script-demo
 ```
 
-Use root for changes. Catalog refresh merges entries and does not remove older names. Live installs are volatile. A matching checksum cannot establish publisher identity by itself.
+Use root for changes. Build 1856 publishes a complete catalog generation in one rename. Refreshing the same URL retires missing names from search while preserving installed files. Different source URLs are tracked separately. The client accepts up to 128 manifests per download and 512 combined network records including withdrawal markers. Run writers sequentially. Older clients may keep stale entries. Live installs are volatile. A matching checksum alone cannot establish publisher identity.
 
 ## Publish a version
 
@@ -48,6 +50,12 @@ The compiler checks all versions, URL restrictions, duplicate fields, digest for
 Add an optional JSON array such as `"depends": ["gunzip", "helper"]` to a new version. Every referenced package must exist in the registry. Use distinct stable names, omit the field for no dependencies and keep the comma-separated list within 191 ASCII bytes. The entire guest record must fit in 512 bytes. The compiler rejects missing names, self references, duplicates and cycles among the latest versions. Older five-field guest manifests keep their exact bytes.
 
 The guest receives `depends=gunzip,helper` in the generated `.kpm` file. Clients with dependency support install missing packages first and check installed copies by hash. Names carry no version constraints. A previous client that only understands five fields rejects a catalog containing this extension. Distribute an updated KyroOS image and a trusted catalog pin before introducing the first dependency in production.
+
+## Установка в KyroOS
+
+В стандартном образе уже есть каталог stable. Для поиска используй `kpm search`. После получения сетевого адреса выполни под root `kpm install kyro-script-demo`. Команда `kpm update` сверяет каталог со встроенной суммой. Если индекс изменился, получи новую сумму по независимому доверенному каналу и передай её в `kpm update SHA256`.
+
+Со сборки 1854 [клиент HTTPS](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/tls_https_status.md) проверяет сертификаты с корнями ISRG X1 и X2. Проверь часы ВМ и всю цепочку редиректов. В сборке 1856 обновление того же URL убирает из поиска отозванные ID. Установленные файлы сохраняются. Лимиты составляют 128 манифестов за загрузку и 512 сетевых записей с отметками об отзыве. Обновляй источники по очереди.
 
 ## Сборка с KyroOS
 
