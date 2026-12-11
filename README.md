@@ -29,6 +29,10 @@ kpm remove kyro-script-demo
 
 Use root for changes. Build 1856 publishes a complete catalog generation in one rename. Refreshing the same URL retires missing names from search while preserving installed files. Different source URLs are tracked separately. The client accepts up to 128 manifests per download and 512 combined network records including withdrawal markers. Run writers sequentially. Older clients may keep stale entries. Live installs are volatile. A matching checksum alone cannot establish publisher identity.
 
+### gunzip 1.0.0
+
+After refreshing the catalog, run `kpm install gunzip` and `kpm verify gunzip` as root. Run `gunzip -t FILE.gz` to validate all members or `gunzip FILE.gz OUTPUT` to decompress into a new file. The input and combined output each have an 8 MiB limit. The [release tag](https://github.com/kyrosystems/KyroOS/tree/kpm-gunzip-1.0.0/ports/gunzip) preserves the source and x86-64 binary together. The [manifest](packages/gunzip/1.0.0/manifest.json) pins its exact bytes.
+
 ## Publish a version
 
 1. Build a static KyroOS x86-64 ELF, executable script or native relocatable module. Test on a clean guest. [Porting guide](https://github.com/kyrosystems/KyroOS/blob/dev/docs_en/porting_applications.md).
