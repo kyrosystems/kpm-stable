@@ -15,7 +15,7 @@ The stable registry for [KyroOS](https://github.com/kyrosystems/KyroOS/tree/dev)
 
 The standard KyroOS image includes a pinned stable snapshot. Use `kpm search` offline, then run `kpm install kyro-script-demo` after DHCP. Run `kpm update` to refresh with the built-in pin. If the published index has changed, obtain its SHA-256 through an independent trusted channel and replace SHA256 below with the 64 lowercase hex characters.
 
-Starting with build 1854 the guest [verifies TLS 1.3 server identity](https://github.com/kyrosystems/KyroOS/blob/dev/docs_en/tls_https_status.md) using ISRG Root X1 and X2. Check the VM clock and the full certificate chain for every download host and redirect. The guest rejects HTTPS downgrades. Test the final package URL inside KyroOS, since CI may trust additional roots.
+Starting with build 1854 the guest [verifies TLS 1.3 server identity](https://github.com/kyrosystems/KyroOS/blob/dev/docs_en/tls_https_status.md) using ISRG Root X1 and X2. Build 1859 also includes Sectigo Public Server Authentication Root E46, tested with github.com. Check the VM clock and the full certificate chain for every download host and redirect. The guest rejects HTTPS downgrades. Test the final package URL inside KyroOS, since CI may trust additional roots.
 
 ```sh
 kpm update https://raw.githubusercontent.com/kyrosystems/kpm-stable/index/catalog.kpmidx SHA256
@@ -59,7 +59,7 @@ The guest receives `depends=gunzip,helper` in the generated `.kpm` file. Clients
 
 В стандартном образе уже есть каталог stable. Для поиска используй `kpm search`. После получения сетевого адреса выполни под root `kpm install kyro-script-demo`. Команда `kpm update` сверяет каталог со встроенной суммой. Если индекс изменился, получи новую сумму по независимому доверенному каналу и передай её в `kpm update SHA256`.
 
-Со сборки 1854 [клиент HTTPS](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/tls_https_status.md) проверяет сертификаты с корнями ISRG X1 и X2. Проверь часы ВМ и всю цепочку редиректов. В сборке 1856 обновление того же URL убирает из поиска отозванные ID. Установленные файлы сохраняются. Лимиты составляют 128 манифестов за загрузку и 512 сетевых записей с отметками об отзыве. Обновляй источники по очереди.
+Со сборки 1854 [клиент HTTPS](https://github.com/kyrosystems/KyroOS/blob/dev/docs_ru/tls_https_status.md) проверяет сертификаты с корнями ISRG X1 и X2. В сборке 1859 добавлен Sectigo Public Server Authentication Root E46 и проверена загрузка с github.com. Проверь часы ВМ и всю цепочку редиректов. В сборке 1856 обновление того же URL убирает из поиска отозванные ID. Установленные файлы сохраняются. Лимиты составляют 128 манифестов за загрузку и 512 сетевых записей с отметками об отзыве. Обновляй источники по очереди.
 
 ## Сборка с KyroOS
 
