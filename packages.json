@@ -2,6 +2,15 @@
   "format": 1,
   "packages": [
     {
+      "description": "Validate and decompress gzip files up to 8 MiB on KyroOS x86-64.",
+      "download_url": "https://raw.githubusercontent.com/kyrosystems/KyroOS/b0fcf4985c09e8a7ec0691f41eadabd621ea3331/ports/gunzip/dist/gunzip",
+      "maintainer": "kyrosystems",
+      "name": "gunzip",
+      "sha256": "adbfa1aff5f2c6b291e8efa472ce2019f92b773c3342fe0ae2da667095b3d956",
+      "type": "bin",
+      "version": "1.0.0"
+    },
+    {
       "description": "Exercise KyroOS shell arguments, conditionals and loops on Carbon 1842 or later.",
       "download_url": "https://raw.githubusercontent.com/kyrosystems/KyroOS/a4c217e21e8cc473f170e5befb3f0c814c9f3b46/etc/shellcheck.sh",
       "maintainer": "kyrosystems",
